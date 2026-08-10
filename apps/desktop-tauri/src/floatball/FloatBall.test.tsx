@@ -1,0 +1,106 @@
+import { fireEvent, render, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const tauriMocks = vi.hoisted(() => ({
+  getCachedProviders: vi.fn(),
+  refreshProviders: vi.fn(),
+  refreshProvidersIfStale: vi.fn(),
+  getSettingsSnapshot: vi.fn(),
+  getLocaleStrings: vi.fn(),
+  setUiLanguage: vi.fn(),
+}));
+
+const eventMocks = vi.hoisted(() => ({ listen: vi.fn() }));
+const startDragging = vi.hoisted(() => vi.fn());
+const windowMocks = vi.hoisted(() => ({
+  getCurrentWindow: vi.fn(() => ({ startDragging })),
+}));
+const coreMocks = vi.hoisted(() => ({ invoke: vi.fn() }));
+
+vi.mock("../lib/tauri", () => tauriMocks);
+vi.mock("@tauri-apps/api/event", () => eventMocks);
+vi.mock("@tauri-apps/api/window", () => windowMocks);
+vi.mock("@tauri-apps/api/core", () => coreMocks);
+
+import FloatBall from "./FloatBall";
+import { LocaleProvider } from "../i18n/LocaleProvider";
+import { buildBundle } from "../test/localeHarness";
+import type { BootstrapState, SettingsSnapshot } from "../types/bridge";
+
+const settings = {
+  enabledProviders: [],
+  refreshIntervalSecs: 300,
+  lowPowerMode: false,
+  highUsageThreshold: 70,
+  criticalUsageThreshold: 90,
+  showAsUsed: true,
+  resetTimeRelative: true,
+} as unknown as SettingsSnapshot;
+
+const state = {
+  contractVersion: "v1",
+  providers: [],
+  settings,
+} as BootstrapState;
+
+function renderBall() {
+  return render(
+    <LocaleProvider>
+      <FloatBall state={state} />
+    </LocaleProvider>,
+  );
+}
+
+describe("FloatBall pointer interactions", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    tauriMocks.getCachedProviders.mockResolvedValue([]);
+    tauriMocks.refreshProviders.mockResolvedValue(undefined);
+    tauriMocks.refreshProvidersIfStale.mockResolvedValue(undefined);
+    tauriMocks.getSettingsSnapshot.mockResolvedValue(settings);
+    tauriMocks.getLocaleStrings.mockResolvedValue(
+      buildBundle({
+        AppName: "CodexBar",
+        FloatBallQuotaSummary: "配额摘要",
+        FloatBarNoProviders: "没有服务商",
+      }, "chinese"),
+    );
+    eventMocks.listen.mockResolvedValue(() => {});
+    startDragging.mockResolvedValue(undefined);
+    coreMocks.invoke.mockResolvedValue(undefined);
+  });
+
+  it("expands on click without starting a native drag", async () => {
+    const { container, getByText } = renderBall();
+    await waitFor(() => expect(container.querySelector(".floatball__orb")).not.toBeNull());
+    const root = container.querySelector(".floatball") as HTMLElement;
+
+    fireEvent.mouseDown(root, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.mouseUp(root, { button: 0, clientX: 10, clientY: 10 });
+
+    await waitFor(() => expect(getByText("配额摘要")).toBeTruthy());
+    expect(startDragging).not.toHaveBeenCalled();
+  });
+
+  it("snaps after dragging and restores the ball on click", async () => {
+    let edgeListener: ((event: { payload: "left" | "right" }) => void) | undefined;
+    eventMocks.listen.mockImplementation((event: string, handler: typeof edgeListener) => {
+      if (event === "float-ball-edge-touched") edgeListener = handler;
+      return Promise.resolve(() => {});
+    });
+    const { container } = renderBall();
+    await waitFor(() => expect(container.querySelector(".floatball__orb")).not.toBeNull());
+    const root = container.querySelector(".floatball") as HTMLElement;
+
+    fireEvent.mouseDown(root, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.mouseMove(root, { buttons: 1, clientX: 20, clientY: 10 });
+    edgeListener?.({ payload: "left" });
+
+    await waitFor(() => expect(root.classList.contains("floatball--docked-left")).toBe(true));
+    fireEvent.mouseDown(root, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.mouseUp(root, { button: 0, clientX: 10, clientY: 10 });
+
+    await waitFor(() => expect(root.classList.contains("floatball--docked")).toBe(false));
+    expect(container.querySelector(".floatball__orb")).not.toBeNull();
+  });
+});
