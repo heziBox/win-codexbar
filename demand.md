@@ -58,6 +58,18 @@
 - 最终 CUA 验证通过：设置窗口标签和内容为简体中文；关于页只显示“关于”“版本”等内容，无更新检查入口。
 - 垂直进度条截图：`C:\Users\10453\.codex\visualizations\2026\08\10\019fe93f-0772-7553-a7cc-ac41189b1742\floatball-docked.png`。
 
+### 2026-08-10 12:34 交付结果
+
+- 已删除 5 个旧备份安装包；`CodexBar-Builds` 仅保留当前 NSIS、MSI、便携版 3 个文件。
+- 最新便携版已替换并运行；SHA-256：`4EEC0C342D0BFC358FEA404892C1E4DE03A600BDDC41DD54DF186352915D5F2F`。
+- 前端测试：38 个测试文件、229 个测试全部通过。
+- Tauri 测试：336 个测试全部通过。
+- Rust 核心测试：957 个测试全部通过；另有 1 个二进制测试通过。
+- 生产构建和 751 个语言键一致性检查通过。
+- 本地功能提交：`073dd15 Add localized floating quota ball`。
+- Gitee `master` 首次源码交付提交：`be504a0 Initial Win-CodexBar delivery`。
+- `cargo fmt` 与 `cargo clippy` 未执行成功：当前 Rust 工具链缺少 `rustfmt`、`clippy` 组件；未擅自安装额外开发组件。
+
 ## 维护规则
 
 - 新需求追加新时间点，不覆盖旧记录。
