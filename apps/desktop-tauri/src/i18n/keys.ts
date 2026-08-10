@@ -700,6 +700,8 @@ export const ALL_LOCALE_KEYS = [
   "FloatBallSectionTitle",
   "FloatBallShowFloatingBall",
   "FloatBallShowFloatingBallHelper",
+  "FloatBallEdgeSnap",
+  "FloatBallEdgeSnapHelper",
   "FloatBallQuotaSummary",
 
   // Tauri desktop shell — About / app identity

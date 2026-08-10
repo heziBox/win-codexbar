@@ -31,6 +31,17 @@ export default function FloatBallSettingsSection({ settings, saving, set }: Prop
             onChange={(v) => set({ floatBallEnabled: v })}
           />
         </Field>
+        <Field
+          label={t("FloatBallEdgeSnap")}
+          description={t("FloatBallEdgeSnapHelper")}
+          leading
+        >
+          <Toggle
+            checked={settings.floatBallEdgeSnapEnabled}
+            disabled={saving || !settings.floatBallEnabled}
+            onChange={(v) => set({ floatBallEdgeSnapEnabled: v })}
+          />
+        </Field>
       </div>
     </section>
   );

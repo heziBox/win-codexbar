@@ -224,6 +224,8 @@ export interface SettingsSnapshot {
   floatBarShowCost: boolean;
   /** When true, show the circular always-on-top quota float ball. */
   floatBallEnabled: boolean;
+  /** Allow dragging the quota ball to a screen edge to dock it as a bar. */
+  floatBallEdgeSnapEnabled: boolean;
   /** Promote the tray icon out of the Windows hidden-icons overflow (Win11 only). */
   promoteTrayIcon?: boolean;
   /** When true, show Claude Daily Routines quota row (default true). */
@@ -295,6 +297,7 @@ export interface SettingsUpdate {
   floatBarShowResetInline?: boolean;
   floatBarShowCost?: boolean;
   floatBallEnabled?: boolean;
+  floatBallEdgeSnapEnabled?: boolean;
   promoteTrayIcon?: boolean;
   claudeDailyRoutinesUsageVisible?: boolean;
   alibabaTokenPlanRegion?: string;

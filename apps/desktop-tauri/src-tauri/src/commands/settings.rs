@@ -67,6 +67,7 @@ pub struct SettingsUpdate {
     pub float_bar_show_reset_inline: Option<bool>,
     pub float_bar_show_cost: Option<bool>,
     pub float_ball_enabled: Option<bool>,
+    pub float_ball_edge_snap_enabled: Option<bool>,
     pub promote_tray_icon: Option<bool>,
     pub claude_daily_routines_usage_visible: Option<bool>,
     pub alibaba_token_plan_region: Option<String>,
@@ -93,6 +94,7 @@ impl SettingsUpdate {
             || self.show_as_used.is_some()
             || self.reset_time_relative.is_some()
             || self.show_reset_when_exhausted.is_some()
+            || self.float_ball_edge_snap_enabled.is_some()
     }
 
     fn rebuilds_tray_menu(&self) -> bool {
@@ -219,6 +221,9 @@ impl SettingsUpdate {
         }
         if let Some(v) = self.float_ball_enabled {
             settings.float_ball_enabled = v;
+        }
+        if let Some(v) = self.float_ball_edge_snap_enabled {
+            settings.float_ball_edge_snap_enabled = v;
         }
         self
     }

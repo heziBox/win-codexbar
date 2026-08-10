@@ -268,6 +268,10 @@ pub struct Settings {
     #[serde(default = "default_true")]
     pub float_ball_enabled: bool,
 
+    /// When true, dragging the quota ball to a screen edge docks it as a bar.
+    #[serde(default = "default_true")]
+    pub float_ball_edge_snap_enabled: bool,
+
     /// Promote the tray icon out of the Windows hidden-icons overflow area.
     /// Only has effect on Windows 11 (build ≥ 22000); silently ignored elsewhere.
     /// Defaults on so upgrades keep the icon pinned to the taskbar notification area.
@@ -485,6 +489,7 @@ impl Default for Settings {
             float_bar_show_reset_inline: false,
             float_bar_show_cost: false,
             float_ball_enabled: true,
+            float_ball_edge_snap_enabled: true,
             promote_tray_icon: true,
             claude_daily_routines_usage_visible: true,
             weekly_progress_work_days: None,

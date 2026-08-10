@@ -55,6 +55,7 @@ describe("Language type", () => {
   lowPowerMode: false,
       startAtLogin: false,
       floatBallEnabled: true,
+      floatBallEdgeSnapEnabled: true,
       startMinimized: false,
       showNotifications: true,
       soundEnabled: true,

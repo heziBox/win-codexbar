@@ -97,6 +97,7 @@ function settings(overrides: Partial<SettingsSnapshot> = {}): SettingsSnapshot {
   lowPowerMode: false,
     startAtLogin: false,
     floatBallEnabled: true,
+    floatBallEdgeSnapEnabled: true,
     startMinimized: false,
     showNotifications: true,
     soundEnabled: true,

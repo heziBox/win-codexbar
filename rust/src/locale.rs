@@ -954,6 +954,8 @@ locale_keys! {
     FloatBallSectionTitle,
     FloatBallShowFloatingBall,
     FloatBallShowFloatingBallHelper,
+    FloatBallEdgeSnap,
+    FloatBallEdgeSnapHelper,
     FloatBallQuotaSummary,
 
     // Tauri desktop shell — About / app identity

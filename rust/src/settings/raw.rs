@@ -26,6 +26,8 @@ pub(super) struct RawSettings {
     start_at_login: bool,
     #[serde(default = "default_true")]
     float_ball_enabled: bool,
+    #[serde(default = "default_true")]
+    float_ball_edge_snap_enabled: bool,
     show_notifications: bool,
     sound_enabled: bool,
     notification_sound_paths: NotificationSoundPaths,
@@ -181,6 +183,7 @@ impl Default for RawSettings {
             start_minimized: s.start_minimized,
             start_at_login: s.start_at_login,
             float_ball_enabled: s.float_ball_enabled,
+            float_ball_edge_snap_enabled: s.float_ball_edge_snap_enabled,
             show_notifications: s.show_notifications,
             sound_enabled: s.sound_enabled,
             notification_sound_paths: s.notification_sound_paths,
@@ -488,6 +491,7 @@ impl From<RawSettings> for Settings {
             start_minimized: raw.start_minimized,
             start_at_login: raw.start_at_login,
             float_ball_enabled: raw.float_ball_enabled,
+            float_ball_edge_snap_enabled: raw.float_ball_edge_snap_enabled,
             show_notifications: raw.show_notifications,
             sound_enabled: raw.sound_enabled,
             notification_sound_paths: raw.notification_sound_paths,

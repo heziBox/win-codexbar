@@ -128,6 +128,7 @@ export default function FloatBall({ state }: { state: BootstrapState }) {
   const snappingEdgeRef = useRef<DockedEdge | null>(null);
   const ignoreEdgeUntilRef = useRef(0);
   const [settings, setSettings] = useState<SettingsSnapshot>(state.settings);
+  const edgeSnapEnabledRef = useRef(settings.floatBallEdgeSnapEnabled);
   const [settingsSeed, setSettingsSeed] = useState<SettingsSnapshot>(state.settings);
   if (state.settings !== settingsSeed) {
     setSettingsSeed(state.settings);
@@ -173,9 +174,20 @@ export default function FloatBall({ state }: { state: BootstrapState }) {
   }, [snappingEdge]);
 
   useEffect(() => {
+    edgeSnapEnabledRef.current = settings.floatBallEdgeSnapEnabled;
+    if (settings.floatBallEdgeSnapEnabled || (!dockedEdge && !snappingEdge)) return;
+    ignoreEdgeUntilRef.current = Date.now() + 400;
+    dockedEdgeRef.current = null;
+    snappingEdgeRef.current = null;
+    setDockedEdge(null);
+    setSnappingEdge(null);
+  }, [settings.floatBallEdgeSnapEnabled, dockedEdge, snappingEdge]);
+
+  useEffect(() => {
     const unlisten = listen<DockedEdge>(FLOAT_BALL_EDGE_TOUCHED_EVENT, (event) => {
       if (
         Date.now() < ignoreEdgeUntilRef.current ||
+        !edgeSnapEnabledRef.current ||
         dockedEdgeRef.current ||
         snappingEdgeRef.current
       ) return;

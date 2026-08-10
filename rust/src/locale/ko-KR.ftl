@@ -654,3 +654,5 @@ NetworkProxyUserLabel = Username (optional)
 NetworkProxyPasswordLabel = Password (optional)
 NetworkProxyPasswordHelper = Stored in local settings.json. Prefer a local proxy without auth when possible.
 NetworkProxyInvalidUrl = Invalid proxy URL. Use http://host:port.
+FloatBallEdgeSnap = 화면 가장자리에 고정
+FloatBallEdgeSnapHelper = 할당량 공을 화면 왼쪽이나 오른쪽 가장자리로 끌면 세로 진행률 표시줄로 고정됩니다.

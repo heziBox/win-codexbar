@@ -35,6 +35,7 @@ const settings = {
   criticalUsageThreshold: 90,
   showAsUsed: true,
   resetTimeRelative: true,
+  floatBallEdgeSnapEnabled: true,
 } as unknown as SettingsSnapshot;
 
 const state = {
@@ -47,6 +48,14 @@ function renderBall() {
   return render(
     <LocaleProvider>
       <FloatBall state={state} />
+    </LocaleProvider>,
+  );
+}
+
+function renderBallWithSettings(nextSettings: SettingsSnapshot) {
+  return render(
+    <LocaleProvider>
+      <FloatBall state={{ ...state, settings: nextSettings }} />
     </LocaleProvider>,
   );
 }
@@ -103,5 +112,25 @@ describe("FloatBall pointer interactions", () => {
 
     await waitFor(() => expect(root.classList.contains("floatball--docked")).toBe(false));
     expect(container.querySelector(".floatball__orb")).not.toBeNull();
+  });
+
+  it("ignores edge events when edge docking is disabled", async () => {
+    let edgeListener: ((event: { payload: "left" | "right" }) => void) | undefined;
+    eventMocks.listen.mockImplementation((event: string, handler: typeof edgeListener) => {
+      if (event === "float-ball-edge-touched") edgeListener = handler;
+      return Promise.resolve(() => {});
+    });
+    const disabled = {
+      ...settings,
+      floatBallEdgeSnapEnabled: false,
+    } as SettingsSnapshot;
+    const { container } = renderBallWithSettings(disabled);
+    await waitFor(() => expect(container.querySelector(".floatball__orb")).not.toBeNull());
+
+    edgeListener?.({ payload: "right" });
+
+    await new Promise((resolve) => window.setTimeout(resolve, 500));
+    expect(container.querySelector(".floatball--docked")).toBeNull();
+    expect(coreMocks.invoke).not.toHaveBeenCalledWith("dock_float_ball", expect.anything());
   });
 });

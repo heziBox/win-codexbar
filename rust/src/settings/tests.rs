@@ -607,6 +607,16 @@ fn test_language_defaults_to_chinese() {
 }
 
 #[test]
+fn test_float_ball_edge_snap_defaults_to_enabled() {
+    let settings = Settings::default();
+    assert!(settings.float_ball_edge_snap_enabled);
+
+    let legacy: Settings = serde_json::from_str(r#"{"start_minimized":false}"#)
+        .expect("legacy settings without edge snap field should load");
+    assert!(legacy.float_ball_edge_snap_enabled);
+}
+
+#[test]
 fn test_language_all_variants_available() {
     let languages = Language::all();
     assert_eq!(languages.len(), 7);

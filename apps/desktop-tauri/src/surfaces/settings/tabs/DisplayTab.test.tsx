@@ -24,6 +24,8 @@ const baseSettings = {
   showAllTokenAccountsInMenu: false,
   resetTimeRelative: false,
   showResetWhenExhausted: false,
+  floatBallEnabled: true,
+  floatBallEdgeSnapEnabled: true,
 } as unknown as SettingsSnapshot;
 
 function renderTab(set: (patch: Record<string, unknown>) => void) {
@@ -62,5 +64,14 @@ describe("DisplayTab window scale", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "ShowResetWhenExhausted" }));
 
     expect(set).toHaveBeenCalledWith({ showResetWhenExhausted: true });
+  });
+
+  it("updates the float ball edge docking preference", () => {
+    const set = vi.fn();
+    renderTab(set);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "FloatBallEdgeSnap" }));
+
+    expect(set).toHaveBeenCalledWith({ floatBallEdgeSnapEnabled: false });
   });
 });

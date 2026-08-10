@@ -667,3 +667,5 @@ NetworkProxyUserLabel = Username (optional)
 NetworkProxyPasswordLabel = Password (optional)
 NetworkProxyPasswordHelper = Stored in local settings.json. Prefer a local proxy without auth when possible.
 NetworkProxyInvalidUrl = Invalid proxy URL. Use http://host:port.
+FloatBallEdgeSnap = Acoplar al borde de la pantalla
+FloatBallEdgeSnapHelper = Arrastra la esfera de cuota al borde izquierdo o derecho para convertirla en una barra de progreso vertical.
