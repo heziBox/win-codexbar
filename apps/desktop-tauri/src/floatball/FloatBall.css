@@ -102,8 +102,8 @@ body.floatball-window #root {
 }
 
 .floatball--docked {
-  width: 28px;
-  height: 112px;
+  width: calc(28px / 3);
+  height: 56px;
 }
 
 .floatball--docked-left {
@@ -116,8 +116,9 @@ body.floatball-window #root {
 
 .floatball__dock {
   position: relative;
-  width: 24px;
-  height: 108px;
+  width: calc(28px / 3);
+  height: 56px;
+  box-sizing: border-box;
   overflow: hidden;
   border: 2px solid #0b4f9c;
   border-radius: 20px;
@@ -131,19 +132,6 @@ body.floatball-window #root {
   bottom: 0;
   left: 0;
   background: #8ec5ff;
-}
-
-.floatball__dock-label {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #0b4f9c;
-  font-size: 9px;
-  font-weight: 800;
-  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.75);
-  writing-mode: vertical-rl;
 }
 
 /* ── Expanded detail card ─────────────────────────────────────────────── */

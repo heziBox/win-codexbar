@@ -31,8 +31,8 @@ import "./FloatBall.css";
 
 const COLLAPSED_SIZE = 72;
 const EXPANDED_WIDTH = 250;
-const DOCKED_WIDTH = 28;
-const DOCKED_HEIGHT = 112;
+const DOCKED_WIDTH = 28 / 3;
+const DOCKED_HEIGHT = 56;
 const DRAG_THRESHOLD = 5;
 const SNAP_TRANSITION_MS = 440;
 const DEFAULT_BRAND = "#3b82f6";
@@ -103,7 +103,6 @@ function DockedBar({ percent }: { percent: number }) {
         className="floatball__dock-fill"
         style={{ height: `${clamped}%` }}
       />
-      <span className="floatball__dock-label">{Math.round(clamped)}</span>
     </div>
   );
 }

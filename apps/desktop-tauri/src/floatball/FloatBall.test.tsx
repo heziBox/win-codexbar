@@ -97,6 +97,7 @@ describe("FloatBall pointer interactions", () => {
     edgeListener?.({ payload: "left" });
 
     await waitFor(() => expect(root.classList.contains("floatball--docked-left")).toBe(true));
+    expect(container.querySelector(".floatball__dock-label")).toBeNull();
     fireEvent.mouseDown(root, { button: 0, clientX: 10, clientY: 10 });
     fireEvent.mouseUp(root, { button: 0, clientX: 10, clientY: 10 });
 
