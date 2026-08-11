@@ -26,9 +26,16 @@ pub fn hide_float_ball(app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn resize_float_ball(app: AppHandle, width: f64, height: f64) -> Result<(), String> {
+pub fn resize_float_ball(
+    app: AppHandle,
+    width: f64,
+    height: f64,
+    restore_x: Option<i32>,
+    restore_y: Option<i32>,
+) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(floatball_window::FLOATBALL_LABEL) {
-        floatball_window::resize(&window, width, height)?;
+        let restore_position = restore_x.zip(restore_y);
+        floatball_window::resize(&window, width, height, restore_position)?;
     }
     Ok(())
 }

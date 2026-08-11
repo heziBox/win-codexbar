@@ -118,12 +118,22 @@ pub fn hide(app: &tauri::AppHandle) -> Result<(), String> {
 
 /// Resize the float ball between its collapsed 60x60 ball shape and an
 /// expanded detail card, then re-assert native interaction invariants.
-pub fn resize(window: &tauri::WebviewWindow, width: f64, height: f64) -> Result<(), String> {
+pub fn resize(
+    window: &tauri::WebviewWindow,
+    width: f64,
+    height: f64,
+    restore_position: Option<(i32, i32)>,
+) -> Result<(), String> {
     let width = width.ceil().clamp(1.0, u32::MAX as f64) as u32;
     let height = height.ceil().clamp(1.0, u32::MAX as f64) as u32;
     window
         .set_size(PhysicalSize::new(width, height))
         .map_err(|e| e.to_string())?;
+    if let Some((x, y)) = restore_position {
+        window
+            .set_position(PhysicalPosition::new(x, y))
+            .map_err(|e| e.to_string())?;
+    }
     clamp_to_work_area(window);
     apply_no_activate(window);
     apply_always_on_top(window);

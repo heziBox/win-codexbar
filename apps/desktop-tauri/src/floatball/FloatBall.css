@@ -134,6 +134,10 @@ body.floatball-window #root {
   background: #8ec5ff;
 }
 
+.floatball__dock-fill--error {
+  background: #d1d5db;
+}
+
 /* ── Expanded detail card ─────────────────────────────────────────────── */
 .floatball__panel {
   display: flex;

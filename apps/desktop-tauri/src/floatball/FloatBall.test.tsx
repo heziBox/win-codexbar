@@ -12,8 +12,9 @@ const tauriMocks = vi.hoisted(() => ({
 
 const eventMocks = vi.hoisted(() => ({ listen: vi.fn() }));
 const startDragging = vi.hoisted(() => vi.fn());
+const outerPosition = vi.hoisted(() => vi.fn());
 const windowMocks = vi.hoisted(() => ({
-  getCurrentWindow: vi.fn(() => ({ startDragging })),
+  getCurrentWindow: vi.fn(() => ({ startDragging, outerPosition })),
 }));
 const coreMocks = vi.hoisted(() => ({ invoke: vi.fn() }));
 
@@ -25,7 +26,11 @@ vi.mock("@tauri-apps/api/core", () => coreMocks);
 import FloatBall from "./FloatBall";
 import { LocaleProvider } from "../i18n/LocaleProvider";
 import { buildBundle } from "../test/localeHarness";
-import type { BootstrapState, SettingsSnapshot } from "../types/bridge";
+import type {
+  BootstrapState,
+  ProviderUsageSnapshot,
+  SettingsSnapshot,
+} from "../types/bridge";
 
 const settings = {
   enabledProviders: [],
@@ -76,6 +81,7 @@ describe("FloatBall pointer interactions", () => {
     );
     eventMocks.listen.mockResolvedValue(() => {});
     startDragging.mockResolvedValue(undefined);
+    outerPosition.mockResolvedValue({ x: 321, y: 654 });
     coreMocks.invoke.mockResolvedValue(undefined);
   });
 
@@ -89,6 +95,70 @@ describe("FloatBall pointer interactions", () => {
 
     await waitFor(() => expect(getByText("配额摘要")).toBeTruthy());
     expect(startDragging).not.toHaveBeenCalled();
+  });
+
+  it("restores the collapsed position after closing the expanded panel", async () => {
+    const { container, getByText } = renderBall();
+    await waitFor(() => expect(container.querySelector(".floatball__orb")).not.toBeNull());
+    const root = container.querySelector(".floatball") as HTMLElement;
+
+    fireEvent.mouseDown(root, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.mouseUp(root, { button: 0, clientX: 10, clientY: 10 });
+    await waitFor(() => expect(getByText("配额摘要")).toBeTruthy());
+    fireEvent.mouseDown(root, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.mouseUp(root, { button: 0, clientX: 10, clientY: 10 });
+
+    await waitFor(() =>
+      expect(coreMocks.invoke).toHaveBeenCalledWith(
+        "resize_float_ball",
+        expect.objectContaining({ restoreX: 321, restoreY: 654 }),
+      ),
+    );
+  });
+
+  it("shows an unknown value and gray dock fill when the selected provider errors", async () => {
+    const provider = {
+      providerId: "codex",
+      displayName: "Codex",
+      primary: {
+        usedPercent: 0,
+        remainingPercent: 100,
+        windowMinutes: null,
+        resetsAt: null,
+        resetDescription: null,
+        isExhausted: false,
+        reservePercent: null,
+        reserveDescription: null,
+      },
+      secondary: null,
+      modelSpecific: null,
+      tertiary: null,
+      extraRateWindows: [],
+      cost: null,
+      planName: null,
+      accountEmail: null,
+      sourceLabel: "API",
+      updatedAt: new Date().toISOString(),
+      error: "Network error: error sending request for url (https://chatgpt.com/backend-api/wham/usage)",
+      pace: null,
+      accountOrganization: null,
+      trayStatusLabel: null,
+    } as ProviderUsageSnapshot;
+    tauriMocks.getCachedProviders.mockResolvedValue([provider]);
+    let edgeListener: ((event: { payload: "left" | "right" }) => void) | undefined;
+    eventMocks.listen.mockImplementation((event: string, handler: typeof edgeListener) => {
+      if (event === "float-ball-edge-touched") edgeListener = handler;
+      return Promise.resolve(() => {});
+    });
+    const withCodex = { ...settings, enabledProviders: ["codex"] } as SettingsSnapshot;
+    const { container, getByText } = renderBallWithSettings(withCodex);
+
+    await waitFor(() => expect(getByText("—")).toBeTruthy());
+    edgeListener?.({ payload: "right" });
+    await waitFor(() => expect(container.querySelector(".floatball--docked-right")).not.toBeNull());
+    const fill = container.querySelector(".floatball__dock-fill--error") as HTMLElement;
+    expect(fill).not.toBeNull();
+    expect(fill.style.height).toBe("100%");
   });
 
   it("snaps after dragging and restores the ball on click", async () => {

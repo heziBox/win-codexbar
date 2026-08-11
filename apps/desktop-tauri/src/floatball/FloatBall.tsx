@@ -95,13 +95,13 @@ function Ring({
   );
 }
 
-function DockedBar({ percent }: { percent: number }) {
+function DockedBar({ percent, error }: { percent: number; error: boolean }) {
   const clamped = Math.max(0, Math.min(100, percent));
   return (
     <div className="floatball__dock">
       <span
-        className="floatball__dock-fill"
-        style={{ height: `${clamped}%` }}
+        className={`floatball__dock-fill${error ? " floatball__dock-fill--error" : ""}`}
+        style={{ height: error ? "100%" : `${clamped}%` }}
       />
     </div>
   );
@@ -126,6 +126,7 @@ export default function FloatBall({ state }: { state: BootstrapState }) {
   const dragStartedRef = useRef(false);
   const dockedEdgeRef = useRef<DockedEdge | null>(null);
   const snappingEdgeRef = useRef<DockedEdge | null>(null);
+  const collapsedPositionRef = useRef<{ x: number; y: number } | null>(null);
   const ignoreEdgeUntilRef = useRef(0);
   const [settings, setSettings] = useState<SettingsSnapshot>(state.settings);
   const edgeSnapEnabledRef = useRef(settings.floatBallEdgeSnapEnabled);
@@ -197,6 +198,7 @@ export default function FloatBall({ state }: { state: BootstrapState }) {
           ? window.devicePixelRatio
           : 1;
       snappingEdgeRef.current = edge;
+      collapsedPositionRef.current = null;
       setExpanded(false);
       setSnappingEdge(edge);
       window.setTimeout(() => {
@@ -231,11 +233,20 @@ export default function FloatBall({ state }: { state: BootstrapState }) {
       ignoreEdgeUntilRef.current = Date.now() + 400;
       dockedEdgeRef.current = null;
       setDockedEdge(null);
+      collapsedPositionRef.current = null;
+      setExpanded(false);
+    } else if (expanded) {
       setExpanded(false);
     } else {
-      setExpanded((prev) => !prev);
+      void getCurrentWindow()
+        .outerPosition()
+        .then((position) => {
+          collapsedPositionRef.current = { x: position.x, y: position.y };
+          setExpanded(true);
+        })
+        .catch(() => setExpanded(true));
     }
-  }, [dockedEdge, snappingEdge]);
+  }, [dockedEdge, expanded, snappingEdge]);
 
   const onMouseLeave = useCallback(() => {
     if (dragStartedRef.current) return;
@@ -278,10 +289,18 @@ export default function FloatBall({ state }: { state: BootstrapState }) {
     resizeTimerRef.current = window.setTimeout(() => {
       resizeTimerRef.current = null;
       ignoreEdgeUntilRef.current = Date.now() + 400;
+      const restorePosition = !dockedEdge && !expanded ? collapsedPositionRef.current : null;
       void resizeFloatBall(
         Math.round(dockedEdge ? DOCKED_WIDTH : expanded ? EXPANDED_WIDTH : COLLAPSED_SIZE) * dpr,
         Math.round(dockedEdge ? DOCKED_HEIGHT : expanded ? 340 : COLLAPSED_SIZE) * dpr,
-      ).catch(() => {});
+        restorePosition,
+      )
+        .catch(() => {})
+        .finally(() => {
+          if (restorePosition === collapsedPositionRef.current) {
+            collapsedPositionRef.current = null;
+          }
+        });
     }, 120);
     return () => {
       if (resizeTimerRef.current !== null) {
@@ -305,11 +324,12 @@ export default function FloatBall({ state }: { state: BootstrapState }) {
   const ringPercent = ring
     ? Math.max(0, Math.min(100, ring.primary.remainingPercent))
     : 100;
+  const ringHasError = Boolean(ring?.error);
   const ringBrand = ring ? getProviderIcon(ring.providerId).brandColor : DEFAULT_BRAND;
   const ringTone = ring
     ? toneFor(ring.primary.remainingPercent, highRemaining, critRemaining)
     : "ok";
-  const ringLabel = ring
+  const ringLabel = ring && !ringHasError
     ? `${Math.round(ring.primary.remainingPercent)}`
     : "—";
 
@@ -325,7 +345,7 @@ export default function FloatBall({ state }: { state: BootstrapState }) {
       onMouseLeave={onMouseLeave}
     >
       {dockedEdge ? (
-        <DockedBar percent={ringPercent} />
+        <DockedBar percent={ringPercent} error={ringHasError} />
       ) : expanded ? (
         <div className="floatball__panel">
           <div className="floatball__panel-head">

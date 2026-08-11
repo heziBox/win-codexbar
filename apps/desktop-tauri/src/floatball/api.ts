@@ -19,8 +19,17 @@ export function hideFloatBall(): Promise<void> {
   return invoke<void>("hide_float_ball");
 }
 
-export function resizeFloatBall(width: number, height: number): Promise<void> {
-  return invoke<void>("resize_float_ball", { width, height });
+export function resizeFloatBall(
+  width: number,
+  height: number,
+  restorePosition: { x: number; y: number } | null = null,
+): Promise<void> {
+  return invoke<void>("resize_float_ball", {
+    width,
+    height,
+    restoreX: restorePosition?.x ?? null,
+    restoreY: restorePosition?.y ?? null,
+  });
 }
 
 export type DockedEdge = "left" | "right";

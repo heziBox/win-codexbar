@@ -27,6 +27,7 @@ export default function FloatBallSettingsSection({ settings, saving, set }: Prop
         >
           <Toggle
             checked={settings.floatBallEnabled}
+            ariaLabel={t("FloatBallShowFloatingBall")}
             disabled={saving}
             onChange={(v) => set({ floatBallEnabled: v })}
           />
@@ -38,6 +39,7 @@ export default function FloatBallSettingsSection({ settings, saving, set }: Prop
         >
           <Toggle
             checked={settings.floatBallEdgeSnapEnabled}
+            ariaLabel={t("FloatBallEdgeSnap")}
             disabled={saving || !settings.floatBallEnabled}
             onChange={(v) => set({ floatBallEdgeSnapEnabled: v })}
           />
